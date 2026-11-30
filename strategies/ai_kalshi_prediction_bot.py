@@ -7,6 +7,10 @@ risk-capped bets on mispriced events. Trades 24/7 including 7:00 PM ET live clas
 
 Follow live trades, performance, and one-click clone on BotSpot Marketplace:
 https://botspot.trade/marketplace
+
+Want to learn how to build and deploy AI trading bots like this?
+Join the AI Trading Bootcamp & Courses on BotSpot:
+https://botspot.trade/courses
 """
 
 from lumibot.credentials import IS_BACKTESTING
