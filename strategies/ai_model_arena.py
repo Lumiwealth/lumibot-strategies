@@ -3,6 +3,9 @@
 Identical short prompt for comparing frontier models head-to-head (Sol 6.2,
 Gemini 4 Neon, Claude Opus 5.5, Grok 4.7). Full freedom across any asset class
 Alpaca supports: stocks, ETFs, leveraged/inverse ETFs, options, and crypto.
+
+Follow live trades, performance, and one-click clone on BotSpot Marketplace:
+https://botspot.trade/marketplace
 """
 
 from lumibot.strategies import Strategy

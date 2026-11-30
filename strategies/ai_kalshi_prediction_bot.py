@@ -4,6 +4,9 @@ Uses LumiBot's built-in prediction-market agent tools (prediction_discover_marke
 prediction_get_market, prediction_quote, prediction_submit_order) to compare live
 news and fundamentals against Kalshi implied probabilities and place small,
 risk-capped bets on mispriced events. Trades 24/7 including 7:00 PM ET live class.
+
+Follow live trades, performance, and one-click clone on BotSpot Marketplace:
+https://botspot.trade/marketplace
 """
 
 from lumibot.credentials import IS_BACKTESTING

@@ -3,6 +3,9 @@
 Mirrors Nancy Pelosi's publicly disclosed household portfolio from official U.S.
 House Clerk filings. Set options_share=0.0 for stocks only, or 0.2 to also copy
 her call options (same underlying and expiration, sized to your account).
+
+Follow live trades, performance, and one-click clone on BotSpot Marketplace:
+https://botspot.trade/marketplace
 """
 
 from lumibot.strategies import Strategy

@@ -5,6 +5,9 @@ gpt-6-luna ~150 ms, or Google gemini-decision-1 ~50-100 ms with $0 output tokens
 to classify real-time momentum + volatility context into BUY / HOLD / SELL in
 milliseconds without heavy multi-turn agent tool loops. Trades 24/7 (Alpaca
 Crypto BTC/USD or TopstepX MNQ futures during live 7:00 PM ET class).
+
+Follow live trades, performance, and one-click clone on BotSpot Marketplace:
+https://botspot.trade/marketplace
 """
 
 from lumibot.credentials import IS_BACKTESTING
