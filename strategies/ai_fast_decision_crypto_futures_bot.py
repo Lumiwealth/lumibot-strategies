@@ -60,13 +60,13 @@ class FastDecisionCryptoFuturesBot(Strategy):
                 {
                     "name": "action",
                     "type": "choice",
-                    "prompt": "Pick the highest-expectancy action for the next 5 to 15 minutes.",
+                    "instructions": "Pick the highest-expectancy action for the next 5 to 15 minutes.",
                     "choices": ["BUY", "HOLD", "EXIT"],
                 },
                 {
                     "name": "conviction",
                     "type": "score",
-                    "prompt": "Rate conviction from 0 (no edge) to 1 (strong clean trend).",
+                    "instructions": "Rate conviction from 0 (no edge) to 1 (strong clean trend).",
                 },
             ],
         )
