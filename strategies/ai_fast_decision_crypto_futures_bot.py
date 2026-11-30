@@ -64,17 +64,17 @@ class FastDecisionCryptoFuturesBot(Strategy):
                     "choices": ["BUY", "HOLD", "EXIT"],
                 },
                 {
-                    "name": "conviction",
-                    "type": "score",
-                    "instructions": "Rate conviction from 0 (no edge) to 1 (strong clean trend).",
+                    "name": "high_conviction",
+                    "type": "predicate",
+                    "instructions": "Is there a clean, high-conviction short-term edge supporting the chosen action?",
                 },
             ],
         )
         action = decision.choice("action")
-        conviction = float(decision.score("conviction"))
+        conviction = float(decision.probability("high_conviction"))
         self.log_message(f"Decision {asset.symbol}: action={action} conviction={conviction:.2f} price={last:.2f}")
 
-        if action == "BUY" and conviction >= 0.6 and held_qty <= 0:
+        if action == "BUY" and conviction >= 0.65 and held_qty <= 0:
             if asset.asset_type == Asset.AssetType.CONT_FUTURE:
                 self.submit_order(self.create_order(asset, 1, "buy"))
             else:
