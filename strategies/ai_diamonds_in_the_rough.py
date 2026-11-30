@@ -1,10 +1,10 @@
 """Diamonds in the Rough (AI Turnaround Strategy).
 
-Hybrid Python + AI strategy: Python screens 40 liquid US stocks that fell sharply
-from their highs and are now regaining upward momentum. A research agent checks
-SEC filings, fundamentals, news, and insider/politician/13F signals for real
-catalysts, and a trading + risk agent builds a diversified 5 to 10 stock
-turnaround portfolio and manages exits.
+Hybrid Python + AI strategy: Python screens a sector-diversified 50-stock US
+large-cap universe for stocks down sharply from their highs and ranks them by
+early rebound momentum. A research agent checks SEC filings, fundamentals, news,
+and insider/politician/13F signals for real catalysts, and a trading + risk
+agent builds a diversified 5 to 10 stock turnaround portfolio and manages exits.
 
 Follow live trades, performance, and one-click clone on BotSpot Marketplace:
 https://botspot.trade/marketplace
@@ -16,11 +16,16 @@ from lumibot.strategies import Strategy
 from lumibot.traders import Trader
 
 UNIVERSE = [
-    "NVDA", "META", "AMD", "GOOGL", "AMZN", "NFLX", "CRM", "CRWD",
-    "SHOP", "UBER", "PLTR", "COIN", "PYPL", "DIS", "NKE", "SBUX",
-    "LULU", "TGT", "PFE", "BA", "INTC", "BABA", "SNOW", "SOFI",
-    "ADBE", "NOW", "PANW", "DDOG", "ZS", "NET", "SQ", "RBLX",
-    "ABNB", "DASH", "DKNG", "RIVN", "FSLR", "ENPH", "MRNA", "EL",
+    # Tech & Software
+    "NVDA", "AMD", "INTC", "ADBE", "CRM", "NOW", "PANW", "CRWD", "ZS", "SNOW",
+    # Consumer & Retail
+    "AMZN", "NKE", "SBUX", "LULU", "TGT", "DIS", "EL", "ABNB", "DASH", "UBER",
+    # Healthcare & Biotech
+    "UNH", "PFE", "MRNA", "CVS", "HUM", "BMY", "GILD", "DXCM", "ISRG", "ZTS",
+    # Financials & Fintech
+    "PYPL", "SQ", "COIN", "SOFI", "SCHW", "BAC", "C", "AIG",
+    # Industrials, Energy & Communications
+    "BA", "UPS", "FDX", "CAT", "DE", "FSLR", "ENPH", "SLB", "HAL", "CMCSA", "NFLX", "META",
 ]
 
 
@@ -28,7 +33,7 @@ class DiamondsInTheRoughStrategy(Strategy):
     parameters = {
         "model": "openai/gpt-6-luna",
         "min_drawdown_pct": 10.0,
-        "min_positions": 5,
+        "target_min_positions": 5,
         "max_positions": 10,
         "max_weight_pct": 20.0,
     }
@@ -42,15 +47,14 @@ class DiamondsInTheRoughStrategy(Strategy):
             allow_trading=False,
             allow_network=True,
             system_prompt=(
-                "You investigate beaten-down US stocks showing early rebound momentum. For the shortlisted "
-                "candidates (and any currently held stocks), check recent SEC filings, income statements, "
-                "balance sheets, news, and any insider/politician/13F signals. Separate genuine comeback "
-                "candidates (intact business, stabilizing or improving revenue/margins, manageable debt, "
-                "early rebound momentum) from structurally distressed falling knives. Always rank the "
-                "entire shortlist and recommend a DIVERSIFIED basket of 5 to 10 turnaround buys (at least "
-                "min_positions distinct stocks whenever that many viable candidates exist in the shortlist, "
-                "spread across sectors) with target weights capped at max_weight_pct per stock and exit "
-                "triggers. Use only information available by today. Do not trade."
+                "You investigate beaten-down US stocks showing stabilization or early rebound momentum. "
+                "For the shortlisted candidates (and any currently held stocks), check recent SEC filings, "
+                "income statements, balance sheets, news, and any insider/politician/13F signals. Separate "
+                "genuine comeback candidates (intact business, stabilizing or improving revenue/margins, "
+                "manageable debt) from structurally distressed falling knives. Always rank the entire "
+                "shortlist across sectors and recommend a DIVERSIFIED basket of 5 to 10 turnaround buys "
+                "with target weights capped at max_weight_pct per stock and exit triggers. Use only "
+                "information available by today. Do not trade."
             ),
         )
         self.agents.create(
@@ -58,15 +62,15 @@ class DiamondsInTheRoughStrategy(Strategy):
             model=model,
             allow_trading=True,
             system_prompt=(
-                "Act as both portfolio trader and risk manager for a DIVERSIFIED basket of turnaround "
-                "stocks. Hold between min_positions and max_positions stocks (target 5 to 10 stocks when "
-                "viable candidates exist; NEVER concentrate the portfolio into 1 or 2 stocks). Cap EVERY "
-                "single stock at max_weight_pct of account equity (default 20% max per ticker) and avoid "
-                "putting more than 40% in one sector. Size orders using market_last_prices (or "
-                "market_quotes when available), deploy ~95% of equity across the approved diversified "
-                "picks (leaving ~5% cash buffer), and use batch orders where helpful. Hold winners while "
-                "the rebound thesis stays intact; trim or exit any holding whose catalyst fails or "
-                "momentum breaks down. Never short and never spend more cash than available."
+                "Act as portfolio trader and risk manager for a DIVERSIFIED basket of turnaround stocks. "
+                "Target 5 to 10 distinct holdings across sectors whenever viable candidates exist (NEVER "
+                "concentrate 100% into 1 or 2 stocks). Cap EVERY single stock at max_weight_pct of equity "
+                "(default 20% max per ticker) and avoid putting more than 40% in one sector. If fewer "
+                "than 5 stocks pass research on a given day, still buy the approved picks up to "
+                "max_weight_pct each and keep the rest in cash rather than refusing all trades. Size "
+                "orders using market_last_prices (or market_quotes when available), deploy up to ~95% of "
+                "equity across approved picks, use batch orders where helpful, hold winners while the "
+                "rebound thesis holds, trim/exit broken theses, never short, and never exceed cash."
             ),
         )
 
@@ -86,7 +90,7 @@ class DiamondsInTheRoughStrategy(Strategy):
                 ret5 = (last / float(close.iloc[-6]) - 1.0) * 100.0
                 ret20 = (last / float(close.iloc[-21]) - 1.0) * 100.0
                 dd_pct = (1.0 - last / peak) * 100.0
-                if dd_pct >= min_dd and (last >= sma20 or ret5 > 0.5):
+                if dd_pct >= min_dd:
                     candidates.append({
                         "symbol": sym,
                         "price": round(last, 2),
@@ -97,7 +101,7 @@ class DiamondsInTheRoughStrategy(Strategy):
                     })
             except Exception:
                 continue
-        candidates.sort(key=lambda x: (x["above_sma20"], x["ret_20d_pct"]), reverse=True)
+        candidates.sort(key=lambda x: (x["above_sma20"], x["ret_5d_pct"] > 0, x["ret_20d_pct"]), reverse=True)
         return candidates[:12]
 
     def on_trading_iteration(self):
@@ -105,10 +109,10 @@ class DiamondsInTheRoughStrategy(Strategy):
         if not shortlist and not self.get_positions():
             return
         research = self.agents["researcher"].run(
-            task_prompt="Evaluate these turnaround candidates and current holdings; recommend a diversified 5 to 10 stock basket.",
+            task_prompt="Evaluate these turnaround candidates across sectors and recommend a diversified 5 to 10 stock basket.",
             context={
                 "shortlist": shortlist,
-                "min_positions": self.parameters["min_positions"],
+                "target_min_positions": self.parameters["target_min_positions"],
                 "max_positions": self.parameters["max_positions"],
                 "max_weight_pct": self.parameters["max_weight_pct"],
                 "previous_notes": self.vars.get("last_notes", "none yet"),
@@ -116,10 +120,10 @@ class DiamondsInTheRoughStrategy(Strategy):
         )
         self.vars.set("last_notes", research.summary)
         self.agents["trader"].run(
-            task_prompt="Build and maintain a diversified turnaround portfolio respecting position-count and per-stock caps.",
+            task_prompt="Build and maintain a diversified turnaround portfolio respecting per-stock and sector caps.",
             context={
                 "research": research.summary,
-                "min_positions": self.parameters["min_positions"],
+                "target_min_positions": self.parameters["target_min_positions"],
                 "max_positions": self.parameters["max_positions"],
                 "max_weight_pct": self.parameters["max_weight_pct"],
             },
