@@ -14,6 +14,12 @@ A collection of trading strategies for [Lumibot](https://github.com/Lumiwealth/l
 | [Options Strangle](strategies/options_strangle.py) | Options | Short strangle strategy for premium collection |
 | [Drift Rebalancer](strategies/drift_rebalancer.py) | Multi-Asset | Rebalance portfolio when drift exceeds threshold |
 | [Weekly Investor Views via vidIQ](strategies/weekly_investor_views_vidiq/) | Stocks + ETFs | Weekly AI research and a sole trader; supported leveraged ETFs and explicit risk limits |
+| [AI Nancy Pelosi Copy Bot](strategies/ai_nancy_pelosi_copy_bot.py) | Stocks + Options | Mirrors Nancy Pelosi's publicly disclosed House Clerk portfolio (stocks only or stocks + call options) |
+| [AI Diamonds in the Rough](strategies/ai_diamonds_in_the_rough.py) | Stocks | Hybrid Python turnaround screener + AI research/trading agents verifying real business catalysts |
+| [AI Weekly Investor Views via vidIQ](strategies/ai_weekly_investor_views_vidiq.py) | Stocks + ETFs | Short, open-ended weekly AI bot using vidIQ YouTube MCP to mirror top investor interviews |
+| [AI Model Arena (Sol / Neon / Opus / Grok)](strategies/ai_model_arena.py) | Multi-Asset | Identical short prompt for comparing frontier models head-to-head across stocks, ETFs, options, and crypto |
+| [AI Kalshi Prediction Bot](strategies/ai_kalshi_prediction_bot.py) | Prediction Markets | 24/7 AI bot using LumiBot prediction-market tools to find and trade mispriced Kalshi contracts |
+| [AI Fast Decision Crypto & Futures Bot](strategies/ai_fast_decision_crypto_futures_bot.py) | Crypto + Futures | Sub-second 24/7 bot using LumiBot self.agents.decide() with OpenAI or Gemini Decision models |
 
 ## Quick Start
 
